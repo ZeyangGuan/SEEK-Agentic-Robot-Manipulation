@@ -11,12 +11,12 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.33915"><img src="https://img.shields.io/badge/arXiv-2611.33915-B31B1B?style=for-the-badge" alt="arXiv paper"></a>
   <a href="https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/"><img src="https://img.shields.io/badge/Project_Page-videos_and_results-5E44A0?style=for-the-badge" alt="Project page"></a>
-  <a href="evaluation/k5-frozen-seed2/"><img src="https://img.shields.io/badge/Evaluation_log-340_episodes-46307F?style=for-the-badge" alt="Evaluation log"></a>
+  <a href="evaluation/k5-frozen-seed2/"><img src="https://img.shields.io/badge/Evaluation_log-420_episodes-46307F?style=for-the-badge" alt="Evaluation log"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-8A8296?style=for-the-badge" alt="MIT license"></a>
 </p>
 
 <p align="center">
-  <a href="https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/"><img src="web/media/teaser.png" width="100%" alt="Left: acting directly, the model loses what it learned about a gap between cubes when the attempt ends and leaves the gap again; SEEK records the action and its effect in PAEB and revises its SEPP procedure to push the cube into the slot. Right: with gpt-6.2-astra on 34 RoboDojo tasks, SEEK after five attempts scores 80.1 against 49.6 for the model acting directly, with 14.1 instead of 63.2 model requests per episode."></a>
+  <a href="https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/"><img src="web/media/teaser.png" width="100%" alt="Left: acting directly, the model loses what it learned about a gap between cubes when the attempt ends and leaves the gap again; SEEK records the action and its effect in PAEB and revises its SEPP procedure to push the cube into the slot. Right: with gpt-6.2-astra on 42 RoboDojo tasks, SEEK after five attempts scores 80.8 against 52.3 for the model acting directly, with 13.9 instead of 58.9 model requests per episode."></a>
 </p>
 
 <p align="center">
@@ -53,21 +53,20 @@ in the paper.
 
 ## Results
 
-RoboDojo, 34 dual-arm manipulation tasks in four categories (all tasks outside the
-Open category), with `gpt-6.2-astra` at reasoning effort `xhigh` as the fixed
-model. SEEK evolves its execution knowledge over five attempts per task
-($\mathcal K_5$) and is then evaluated with that knowledge frozen. The baseline is
-the same model acting directly through the benchmark team's reference harness.
-Both are scored on the same 340 episodes, 10 per task, on layouts unseen during
+RoboDojo, all 42 dual-arm manipulation tasks in five categories, with
+`gpt-6.2-astra` at reasoning effort `xhigh` as the fixed model. SEEK evolves its
+execution knowledge over five attempts per task ($\mathcal K_5$) and is then
+evaluated with that knowledge frozen. The baseline is the same model acting
+directly through the benchmark team's reference harness. Both are scored on the same 420 episodes, 10 per task, on layouts unseen during
 evolution. Each entry is task score / success rate (%).
 
-| `gpt-6.2-astra` | Average | Generalization | Precision | Long-Horizon | Memory | Requests / episode |
-|---|---|---|---|---|---|---|
-| Acting directly | 49.6&nbsp;/&nbsp;40.7 | 49.0&nbsp;/&nbsp;44.2 | 27.5&nbsp;/&nbsp;17.5 | 47.1&nbsp;/&nbsp;26.2 | 75.0&nbsp;/&nbsp;75.0 | 63.2 |
-| **SEEK** ($\mathcal K_5$) | **80.1&nbsp;/&nbsp;75.0** | **74.8&nbsp;/&nbsp;69.2** | **79.2&nbsp;/&nbsp;75.0** | **72.8&nbsp;/&nbsp;62.5** | **93.6&nbsp;/&nbsp;93.3** | **14.1** |
+| `gpt-6.2-astra` | Average | Generalization | Precision | Long-Horizon | Memory | Open | Requests / episode |
+|---|---|---|---|---|---|---|---|
+| Acting directly | 52.3&nbsp;/&nbsp;44.6 | 49.0&nbsp;/&nbsp;44.2 | 27.5&nbsp;/&nbsp;17.5 | 47.1&nbsp;/&nbsp;26.2 | 75.0&nbsp;/&nbsp;75.0 | 63.1&nbsp;/&nbsp;60.0 | 58.9 |
+| **SEEK** ($\mathcal K_5$) | **80.8&nbsp;/&nbsp;76.2** | **74.8&nbsp;/&nbsp;69.2** | **79.2&nbsp;/&nbsp;75.0** | **72.8&nbsp;/&nbsp;62.5** | **93.6&nbsp;/&nbsp;93.3** | **83.4&nbsp;/&nbsp;81.2** | **13.9** |
 
-With the same model, SEEK raises the average task score from 49.6 to 80.1 and
-uses 77.6% fewer model requests. The seed, layout, score and model requests of
+With the same model, SEEK raises the average task score from 52.3 to 80.8 and
+uses 76.4% fewer model requests. The seed, layout, score and model requests of
 every episode are in [`evaluation/k5-frozen-seed2`](evaluation/k5-frozen-seed2/)
 for SEEK and [`evaluation/astra-direct-seed2`](evaluation/astra-direct-seed2/) for
 the model acting directly, and on the

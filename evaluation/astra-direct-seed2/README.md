@@ -1,12 +1,12 @@
 # gpt-6.2-astra acting directly on the same episodes
 
-Complete · updated 2026-11-25 03:18:02 UTC · **340 / 340** episodes scored
+Complete · updated 2026-11-29 02:51:23 UTC · **420 / 420** episodes scored
 
-The fixed model acting directly, with no execution knowledge, on the 340 episodes of the [SEEK evaluation log](../k5-frozen-seed2/README.md). The [project page](https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/#results) compares the two.
+The fixed model acting directly, with no execution knowledge, on the 420 episodes of the [SEEK evaluation log](../k5-frozen-seed2/README.md). The [project page](https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/#results) compares the two.
 
 | Setting | Value |
 |---|---|
-| Tasks | 34 RoboDojo tasks: Generalization, Precision, Long-Horizon, Memory |
+| Tasks | 42 RoboDojo tasks: Generalization, Precision, Long-Horizon, Memory, Open |
 | Fixed model | `gpt-6.2-astra`, reasoning effort `xhigh` |
 | Harness | RoboProbe `RoboDojo_Agent_L3_Inspect_EEF`, the benchmark team's reference harness for a model acting directly |
 | Knowledge | None |
@@ -17,13 +17,14 @@ The fixed model acting directly, with no execution knowledge, on the 340 episode
 
 | | Tasks | Episodes | Score | Success (%) | Model requests / episode | SEEK score |
 |---|---:|---:|---:|---:|---:|---:|
-| **Average** | 34 | 340 / 340 | 49.6 | 40.7 | 63.2 | 80.1 |
+| **Average** | 42 | 420 / 420 | 52.3 | 44.6 | 58.9 | 80.8 |
 | Generalization | 12 | 120 / 120 | 49.0 | 44.2 | 65.9 | 74.8 |
 | Precision | 8 | 80 / 80 | 27.5 | 17.5 | 51.6 | 79.2 |
 | Long-Horizon | 8 | 80 / 80 | 47.1 | 26.2 | 86.8 | 72.8 |
 | Memory | 6 | 60 / 60 | 75.0 | 75.0 | 48.3 | 93.6 |
+| Open | 8 | 80 / 80 | 63.1 | 60.0 | 42.0 | 83.4 |
 
-Score is the benchmark task score (0–100). A task is averaged over its episodes, a category over its tasks, and the average over the four categories. Success counts episodes with a full score. Model requests are those of the run that produced each score.
+Score is the benchmark task score (0–100). A task is averaged over its episodes, a category over its tasks, and the average over the five categories. Success counts episodes with a full score. Model requests are those of the run that produced each score.
 
 One episode, Arrange Largest Number on randomized layout 2, is scored 0: in each of its four runs the provider refused one wrist-camera image under its content policy (HTTP 400) before the episode ended. The reference harness counts a provider refusal as a model refusal. Episodes refused once and completed on a rerun keep the score of the completed run.
 
@@ -82,5 +83,18 @@ One episode, Arrange Largest Number on randomized layout 2, is scored 0: in each
 | Swap T | 10 / 10 | 60.0 | 60.0 | 37.3 | 100 0 0 100 0 0 100 100 100 100 | 100.0 |
 | Press by Number | 10 / 10 | 40.0 | 40.0 | 36.4 | 100 0 0 100 0 0 0 100 0 100 | 90.0 |
 | Imitate Sorting Sequence | 10 / 10 | 90.0 | 90.0 | 66.4 | 100 100 100 100 0 100 100 100 100 100 | 81.5 |
+
+### Open
+
+| Task | Episodes | Score | Success (%) | Requests / episode | Episode scores | SEEK score |
+|---|---:|---:|---:|---:|---|---:|
+| Align Blocks | 10 / 10 | 90.0 | 90.0 | 25.3 | 100 100 100 100 100 100 100 100 100 0 | 100.0 |
+| Classify Objects by Language | 10 / 10 | 73.0 | 60.0 | 78.6 | 100 40 100 100 10 100 40 40 100 100 | 85.0 |
+| General Pickup | 10 / 10 | 80.0 | 80.0 | 13.8 | 100 0 100 100 100 100 100 0 100 100 | 90.0 |
+| Pick from Conveyor by Image | 10 / 10 | 50.0 | 50.0 | 44.1 | 100 100 100 0 0 0 100 100 0 0 | 90.0 |
+| Pour by Language | 10 / 10 | 2.0 | 0.0 | 42.8 | 0 0 20 0 0 0 0 0 0 0 | 100.0 |
+| Solve Equation | 10 / 10 | 100.0 | 100.0 | 24.0 | 100 100 100 100 100 100 100 100 100 100 | 90.0 |
+| Stack Blocks by Language | 10 / 10 | 100.0 | 100.0 | 36.1 | 100 100 100 100 100 100 100 100 100 100 | 100.0 |
+| Store Tools in Toolbox | 10 / 10 | 10.0 | 0.0 | 71.5 | 0 0 25 25 0 25 0 0 25 0 | 12.5 |
 
 Data: [results.json](results.json), [episodes.csv](episodes.csv).

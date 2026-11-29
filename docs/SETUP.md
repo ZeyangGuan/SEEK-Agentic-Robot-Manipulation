@@ -113,6 +113,8 @@ from pathlib import Path
 from tools.review import review
 
 def rows(path):
+    if not path.exists():
+        return []
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
 
 root, k, layout = Path(os.environ['RUN_ROOT']), 1, 1

@@ -1871,7 +1871,7 @@ button.card-link:hover {
 
 .log-cats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.9rem;
   margin-bottom: 0.9rem;
 }
@@ -2673,6 +2673,10 @@ button.card-link:hover {
   .log-stats,
   .log-cats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .log-cat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 
   .log-head {

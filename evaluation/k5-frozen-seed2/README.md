@@ -1,12 +1,12 @@
 # Frozen evaluation after five evolution attempts
 
-Complete · updated 2026-11-25 04:45:04 UTC · **340 / 340** episodes scored
+Complete · updated 2026-11-29 02:51:23 UTC · **420 / 420** episodes scored
 
-SEEK evaluated with the execution knowledge of five evolution attempts per task, on layouts it has not seen. This page is regenerated from the run every six hours until all episodes are scored; the [project page](https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/#log) shows the same data.
+SEEK evaluated with the execution knowledge of five evolution attempts per task, on layouts it has not seen. The [project page](https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/#log) shows the same data.
 
 | Setting | Value |
 |---|---|
-| Tasks | 34 RoboDojo tasks: Generalization, Precision, Long-Horizon, Memory |
+| Tasks | 42 RoboDojo tasks: Generalization, Precision, Long-Horizon, Memory, Open |
 | Fixed model | `gpt-6.2-astra`, reasoning effort `xhigh` |
 | Knowledge | $\mathcal K_5$, five evolution attempts per task on seed 0 standard layouts |
 | Evaluation layouts | seed 2, 10 episodes per task. Generalization tasks: standard layouts 1-5 and randomized layouts 1-5; other tasks: standard layouts 1-10 |
@@ -16,13 +16,14 @@ SEEK evaluated with the execution knowledge of five evolution attempts per task,
 
 | | Tasks | Episodes | Score | Success (%) | Model requests / episode |
 |---|---:|---:|---:|---:|---:|
-| **Average** | 34 | 340 / 340 | 80.1 | 75.0 | 14.1 |
+| **Average** | 42 | 420 / 420 | 80.8 | 76.2 | 13.9 |
 | Generalization | 12 | 120 / 120 | 74.8 | 69.2 | 21.9 |
 | Precision | 8 | 80 / 80 | 79.2 | 75.0 | 11.1 |
 | Long-Horizon | 8 | 80 / 80 | 72.8 | 62.5 | 18.1 |
 | Memory | 6 | 60 / 60 | 93.6 | 93.3 | 5.3 |
+| Open | 8 | 80 / 80 | 83.4 | 81.2 | 13.2 |
 
-Score is the benchmark task score (0–100). A task is averaged over its scored episodes, a category over its tasks, and the average over the four categories. Success counts episodes with a full score. Model requests are those of the run that produced each score, as for the direct run; requests of attempts interrupted by infrastructure failures are not counted.
+Score is the benchmark task score (0–100). A task is averaged over its scored episodes, a category over its tasks, and the average over the five categories. Success counts episodes with a full score. Model requests are those of the run that produced each score, as for the direct run; requests of attempts interrupted by infrastructure failures are not counted.
 
 ## Tasks
 
@@ -79,6 +80,19 @@ Score is the benchmark task score (0–100). A task is averaged over its scored 
 | Swap T | 10 / 10 | 100.0 | 100.0 | 0.7 | 100 100 100 100 100 100 100 100 100 100 |
 | Press by Number | 10 / 10 | 90.0 | 90.0 | 3.6 | 100 100 100 100 100 100 0 100 100 100 |
 | Imitate Sorting Sequence | 10 / 10 | 81.5 | 80.0 | 14.5 | 100 100 100 0 100 15 100 100 100 100 |
+
+### Open
+
+| Task | Episodes | Score | Success (%) | Requests / episode | Episode scores |
+|---|---:|---:|---:|---:|---|
+| Align Blocks | 10 / 10 | 100.0 | 100.0 | 0.7 | 100 100 100 100 100 100 100 100 100 100 |
+| Classify Objects by Language | 10 / 10 | 85.0 | 80.0 | 15.8 | 40 100 100 10 100 100 100 100 100 100 |
+| General Pickup | 10 / 10 | 90.0 | 90.0 | 5.0 | 100 0 100 100 100 100 100 100 100 100 |
+| Pick from Conveyor by Image | 10 / 10 | 90.0 | 90.0 | 13.6 | 100 100 100 100 100 0 100 100 100 100 |
+| Pour by Language | 10 / 10 | 100.0 | 100.0 | 10.9 | 100 100 100 100 100 100 100 100 100 100 |
+| Solve Equation | 10 / 10 | 90.0 | 90.0 | 6.1 | 100 100 100 100 100 0 100 100 100 100 |
+| Stack Blocks by Language | 10 / 10 | 100.0 | 100.0 | 3.7 | 100 100 100 100 100 100 100 100 100 100 |
+| Store Tools in Toolbox | 10 / 10 | 12.5 | 0.0 | 49.4 | 0 0 25 0 25 25 25 0 0 25 |
 
 Episode scores run from episode 1 to 10; ▶ running, · queued, ! held for inspection.
 
@@ -695,5 +709,149 @@ Seed, layout, score and model requests of every episode. The same data is in [`e
 | 8 | 2 | standard | 8 | done | 100.0 | 15 | 1328 |
 | 9 | 2 | standard | 9 | done | 100.0 | 17 | 1489 |
 | 10 | 2 | standard | 10 | done | 100.0 | 17 | 1441 |
+
+</details>
+
+<details>
+<summary>Align Blocks · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 1 | 76 |
+| 2 | 2 | standard | 2 | done | 100.0 | 0 | 73 |
+| 3 | 2 | standard | 3 | done | 100.0 | 0 | 71 |
+| 4 | 2 | standard | 4 | done | 100.0 | 0 | 71 |
+| 5 | 2 | standard | 5 | done | 100.0 | 0 | 66 |
+| 6 | 2 | standard | 6 | done | 100.0 | 0 | 81 |
+| 7 | 2 | standard | 7 | done | 100.0 | 4 | 81 |
+| 8 | 2 | standard | 8 | done | 100.0 | 2 | 75 |
+| 9 | 2 | standard | 9 | done | 100.0 | 0 | 82 |
+| 10 | 2 | standard | 10 | done | 100.0 | 0 | 77 |
+
+</details>
+
+<details>
+<summary>Classify Objects by Language · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 40.0 | 29 | 1100 |
+| 2 | 2 | standard | 2 | done | 100.0 | 14 | 890 |
+| 3 | 2 | standard | 3 | done | 100.0 | 14 | 650 |
+| 4 | 2 | standard | 4 | done | 10.0 | 10 | 1100 |
+| 5 | 2 | standard | 5 | done | 100.0 | 17 | 1033 |
+| 6 | 2 | standard | 6 | done | 100.0 | 20 | 1053 |
+| 7 | 2 | standard | 7 | done | 100.0 | 21 | 935 |
+| 8 | 2 | standard | 8 | done | 100.0 | 8 | 650 |
+| 9 | 2 | standard | 9 | done | 100.0 | 15 | 945 |
+| 10 | 2 | standard | 10 | done | 100.0 | 10 | 513 |
+
+</details>
+
+<details>
+<summary>General Pickup · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 3 | 49 |
+| 2 | 2 | standard | 2 | done | 0.0 | 3 | 200 |
+| 3 | 2 | standard | 3 | done | 100.0 | 8 | 89 |
+| 4 | 2 | standard | 4 | done | 100.0 | 3 | 48 |
+| 5 | 2 | standard | 5 | done | 100.0 | 5 | 44 |
+| 6 | 2 | standard | 6 | done | 100.0 | 2 | 43 |
+| 7 | 2 | standard | 7 | done | 100.0 | 4 | 85 |
+| 8 | 2 | standard | 8 | done | 100.0 | 6 | 58 |
+| 9 | 2 | standard | 9 | done | 100.0 | 4 | 35 |
+| 10 | 2 | standard | 10 | done | 100.0 | 12 | 76 |
+
+</details>
+
+<details>
+<summary>Pick from Conveyor by Image · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 7 | 169 |
+| 2 | 2 | standard | 2 | done | 100.0 | 13 | 291 |
+| 3 | 2 | standard | 3 | done | 100.0 | 5 | 204 |
+| 4 | 2 | standard | 4 | done | 100.0 | 5 | 305 |
+| 5 | 2 | standard | 5 | done | 100.0 | 12 | 252 |
+| 6 | 2 | standard | 6 | done | 0.0 | 38 | 621 |
+| 7 | 2 | standard | 7 | done | 100.0 | 19 | 346 |
+| 8 | 2 | standard | 8 | done | 100.0 | 13 | 265 |
+| 9 | 2 | standard | 9 | done | 100.0 | 13 | 280 |
+| 10 | 2 | standard | 10 | done | 100.0 | 11 | 176 |
+
+</details>
+
+<details>
+<summary>Pour by Language · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 12 | 592 |
+| 2 | 2 | standard | 2 | done | 100.0 | 11 | 565 |
+| 3 | 2 | standard | 3 | done | 100.0 | 10 | 617 |
+| 4 | 2 | standard | 4 | done | 100.0 | 13 | 612 |
+| 5 | 2 | standard | 5 | done | 100.0 | 10 | 613 |
+| 6 | 2 | standard | 6 | done | 100.0 | 11 | 562 |
+| 7 | 2 | standard | 7 | done | 100.0 | 10 | 639 |
+| 8 | 2 | standard | 8 | done | 100.0 | 12 | 586 |
+| 9 | 2 | standard | 9 | done | 100.0 | 8 | 609 |
+| 10 | 2 | standard | 10 | done | 100.0 | 12 | 619 |
+
+</details>
+
+<details>
+<summary>Solve Equation · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 5 | 110 |
+| 2 | 2 | standard | 2 | done | 100.0 | 3 | 94 |
+| 3 | 2 | standard | 3 | done | 100.0 | 2 | 102 |
+| 4 | 2 | standard | 4 | done | 100.0 | 2 | 100 |
+| 5 | 2 | standard | 5 | done | 100.0 | 3 | 103 |
+| 6 | 2 | standard | 6 | done | 0.0 | 24 | 300 |
+| 7 | 2 | standard | 7 | done | 100.0 | 4 | 97 |
+| 8 | 2 | standard | 8 | done | 100.0 | 7 | 119 |
+| 9 | 2 | standard | 9 | done | 100.0 | 9 | 241 |
+| 10 | 2 | standard | 10 | done | 100.0 | 2 | 100 |
+
+</details>
+
+<details>
+<summary>Stack Blocks by Language · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 100.0 | 16 | 312 |
+| 2 | 2 | standard | 2 | done | 100.0 | 5 | 341 |
+| 3 | 2 | standard | 3 | done | 100.0 | 0 | 201 |
+| 4 | 2 | standard | 4 | done | 100.0 | 0 | 120 |
+| 5 | 2 | standard | 5 | done | 100.0 | 13 | 156 |
+| 6 | 2 | standard | 6 | done | 100.0 | 0 | 267 |
+| 7 | 2 | standard | 7 | done | 100.0 | 0 | 248 |
+| 8 | 2 | standard | 8 | done | 100.0 | 0 | 209 |
+| 9 | 2 | standard | 9 | done | 100.0 | 3 | 242 |
+| 10 | 2 | standard | 10 | done | 100.0 | 0 | 282 |
+
+</details>
+
+<details>
+<summary>Store Tools in Toolbox · Open · 10 / 10 scored</summary>
+
+| Episode | Seed | Variant | Layout | Status | Score | Model requests | Steps |
+|---:|---:|---|---:|---|---:|---:|---:|
+| 1 | 2 | standard | 1 | done | 0.0 | 54 | 896 |
+| 2 | 2 | standard | 2 | done | 0.0 | 40 | 897 |
+| 3 | 2 | standard | 3 | done | 25.0 | 54 | 900 |
+| 4 | 2 | standard | 4 | done | 0.0 | 40 | 900 |
+| 5 | 2 | standard | 5 | done | 25.0 | 61 | 900 |
+| 6 | 2 | standard | 6 | done | 25.0 | 52 | 900 |
+| 7 | 2 | standard | 7 | done | 25.0 | 48 | 900 |
+| 8 | 2 | standard | 8 | done | 0.0 | 53 | 895 |
+| 9 | 2 | standard | 9 | done | 0.0 | 41 | 888 |
+| 10 | 2 | standard | 10 | done | 25.0 | 51 | 895 |
 
 </details>

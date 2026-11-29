@@ -1,7 +1,7 @@
 {
  "name": "k5-frozen-seed2",
  "title": "Frozen evaluation after five evolution attempts",
- "updated": "2026-11-25T04:45:04Z",
+ "updated": "2026-11-29T02:51:23Z",
  "state": "complete",
  "setting": {
   "model": "gpt-6.2-astra",
@@ -15,8 +15,8 @@
   "aggregation": "task = mean over scored episodes; category = mean over its tasks; Average = mean over categories"
  },
  "progress": {
-  "done": 340,
-  "total": 340,
+  "done": 420,
+  "total": 420,
   "running": 0,
   "queued": 0,
   "check": 0
@@ -24,13 +24,13 @@
  "summary": {
   "average": {
    "name": "Average",
-   "tasks": 34,
-   "scored_tasks": 34,
-   "done": 340,
-   "total": 340,
-   "score": 80.1,
-   "success": 75.0,
-   "requests": 14.1
+   "tasks": 42,
+   "scored_tasks": 42,
+   "done": 420,
+   "total": 420,
+   "score": 80.8,
+   "success": 76.2,
+   "requests": 13.9
   },
   "categories": [
    {
@@ -72,6 +72,16 @@
     "score": 93.6,
     "success": 93.3,
     "requests": 5.3
+   },
+   {
+    "name": "Open",
+    "tasks": 8,
+    "scored_tasks": 8,
+    "done": 80,
+    "total": 80,
+    "score": 83.4,
+    "success": 81.2,
+    "requests": 13.2
    }
   ]
  },
@@ -4221,6 +4231,982 @@
      "success": true,
      "requests": 17,
      "steps": 1441
+    }
+   ]
+  },
+  {
+   "key": "align_blocks",
+   "name": "Align Blocks",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 100.0,
+   "success": 100.0,
+   "requests": 0.7,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 1,
+     "steps": 76
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 73
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 71
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 71
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 66
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 81
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 4,
+     "steps": 81
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 2,
+     "steps": 75
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 82
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 77
+    }
+   ]
+  },
+  {
+   "key": "classify_objects_by_language",
+   "name": "Classify Objects by Language",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 85.0,
+   "success": 80.0,
+   "requests": 15.8,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 40.0,
+     "success": false,
+     "requests": 29,
+     "steps": 1100
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 14,
+     "steps": 890
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 14,
+     "steps": 650
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 10.0,
+     "success": false,
+     "requests": 10,
+     "steps": 1100
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 17,
+     "steps": 1033
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 20,
+     "steps": 1053
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 21,
+     "steps": 935
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 8,
+     "steps": 650
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 15,
+     "steps": 945
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 10,
+     "steps": 513
+    }
+   ]
+  },
+  {
+   "key": "general_pickup",
+   "name": "General Pickup",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 90.0,
+   "success": 90.0,
+   "requests": 5.0,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 3,
+     "steps": 49
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 3,
+     "steps": 200
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 8,
+     "steps": 89
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 3,
+     "steps": 48
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 5,
+     "steps": 44
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 2,
+     "steps": 43
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 4,
+     "steps": 85
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 6,
+     "steps": 58
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 4,
+     "steps": 35
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 12,
+     "steps": 76
+    }
+   ]
+  },
+  {
+   "key": "pick_from_conveyor_by_image",
+   "name": "Pick from Conveyor by Image",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 90.0,
+   "success": 90.0,
+   "requests": 13.6,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 7,
+     "steps": 169
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 13,
+     "steps": 291
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 5,
+     "steps": 204
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 5,
+     "steps": 305
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 12,
+     "steps": 252
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 38,
+     "steps": 621
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 19,
+     "steps": 346
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 13,
+     "steps": 265
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 13,
+     "steps": 280
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 11,
+     "steps": 176
+    }
+   ]
+  },
+  {
+   "key": "pour_by_language",
+   "name": "Pour by Language",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 100.0,
+   "success": 100.0,
+   "requests": 10.9,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 12,
+     "steps": 592
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 11,
+     "steps": 565
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 10,
+     "steps": 617
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 13,
+     "steps": 612
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 10,
+     "steps": 613
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 11,
+     "steps": 562
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 10,
+     "steps": 639
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 12,
+     "steps": 586
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 8,
+     "steps": 609
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 12,
+     "steps": 619
+    }
+   ]
+  },
+  {
+   "key": "solve_equation",
+   "name": "Solve Equation",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 90.0,
+   "success": 90.0,
+   "requests": 6.1,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 5,
+     "steps": 110
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 3,
+     "steps": 94
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 2,
+     "steps": 102
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 2,
+     "steps": 100
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 3,
+     "steps": 103
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 24,
+     "steps": 300
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 4,
+     "steps": 97
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 7,
+     "steps": 119
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 9,
+     "steps": 241
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 2,
+     "steps": 100
+    }
+   ]
+  },
+  {
+   "key": "stack_blocks_by_language",
+   "name": "Stack Blocks by Language",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 100.0,
+   "success": 100.0,
+   "requests": 3.7,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 16,
+     "steps": 312
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 5,
+     "steps": 341
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 201
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 120
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 13,
+     "steps": 156
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 267
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 248
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 209
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 3,
+     "steps": 242
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 100.0,
+     "success": true,
+     "requests": 0,
+     "steps": 282
+    }
+   ]
+  },
+  {
+   "key": "store_tools_in_toolbox",
+   "name": "Store Tools in Toolbox",
+   "category": "Open",
+   "done": 10,
+   "total": 10,
+   "score": 12.5,
+   "success": 0.0,
+   "requests": 49.4,
+   "episodes": [
+    {
+     "episode": 1,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 1,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 54,
+     "steps": 896
+    },
+    {
+     "episode": 2,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 2,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 40,
+     "steps": 897
+    },
+    {
+     "episode": 3,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 3,
+     "status": "done",
+     "score": 25.0,
+     "success": false,
+     "requests": 54,
+     "steps": 900
+    },
+    {
+     "episode": 4,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 4,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 40,
+     "steps": 900
+    },
+    {
+     "episode": 5,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 5,
+     "status": "done",
+     "score": 25.0,
+     "success": false,
+     "requests": 61,
+     "steps": 900
+    },
+    {
+     "episode": 6,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 6,
+     "status": "done",
+     "score": 25.0,
+     "success": false,
+     "requests": 52,
+     "steps": 900
+    },
+    {
+     "episode": 7,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 7,
+     "status": "done",
+     "score": 25.0,
+     "success": false,
+     "requests": 48,
+     "steps": 900
+    },
+    {
+     "episode": 8,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 8,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 53,
+     "steps": 895
+    },
+    {
+     "episode": 9,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 9,
+     "status": "done",
+     "score": 0.0,
+     "success": false,
+     "requests": 41,
+     "steps": 888
+    },
+    {
+     "episode": 10,
+     "seed": 2,
+     "variant": "standard",
+     "layout": 10,
+     "status": "done",
+     "score": 25.0,
+     "success": false,
+     "requests": 51,
+     "steps": 895
     }
    ]
   }

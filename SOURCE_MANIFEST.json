@@ -7,10 +7,10 @@
     ".gitignore": "0d665ee40e5309562ef2927a2c70f3e71667778886300e98a241e51c50b790ea",
     ".nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "LICENSE": "25bceb37f866864989e6f6ca680520163cbb40f980881d149004d632b1d03f4c",
-    "README.md": "b9dd1d008d723c0c4415c81fbcb5d4c62ddc3d5d29406f7678db3fcb601278b2",
+    "README.md": "932142cd6609726836d70ac37ad7c12129ceb94f7c17f93882928a092b8ba57c",
     "docs/METHOD.md": "fb8b515e6a1f776b8ee08c9ce0fd6772d22319599b35ce8d2411412c5cb99aa3",
-    "docs/SETUP.md": "72ee722b8d058c0e6c4aa86a64bc68286ced4cededc9b0b1a880f3c7f2993a71",
-    "index.html": "380b85bb8eca0be31dcbdb804432d59268deeb4633ba4ded7918e3b96665775c",
+    "docs/SETUP.md": "80d8469421e7d51143991e9aaa208934b0c304d518b164390c80a78e68a85762",
+    "index.html": "78b862ff89900645345f426d36b42ca1ecf161b490fe178e9078dbaa89b87a55",
     "runtime/configs/data.lock.json": "9bf0a7601697ae2913362caeaf958c1d5d0bd2cb3caa9049fd2fc283bb6e3d8a",
     "runtime/configs/perception-runtime.json": "648e5c4be8207942b1a142909a235c495d9e97abf4577b6cd0dce2d47843cf0d",
     "runtime/configs/protocols/seek.json": "19c66831262bf5035efff27db80f47ddee2aaaa29e8f68ba53277474eab3c371",
@@ -152,6 +152,6 @@
     "web/log.js": "622cbf551041b7e3870350a8ded24426a68d5089196e01579c9bf4a1706b93f4",
     "web/polish.css": "5f024a3ef93b4a91ef851aab2383f4dfbf59341a1b0d0aad305ae870e1bc2bb8",
     "web/polish.js": "8a6d298b6976179e110733db7444af9a9e5efab15a3e5f095dc43ad15dea3e46",
-    "web/style.css": "104bfffcbc15ac11f394b3f093196d068fb2db98a6205e3673e069571fd219f7"
+    "web/style.css": "7792e812b52ee73cee2790a552b4892874f5afd4d51cb9be01933c2a57fa0f7e"
   }
 }
