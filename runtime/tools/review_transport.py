@@ -38,7 +38,9 @@ def save(path, value):
 
 def send_review(endpoint, token, payload, receipt, folder):
     import requests
+    from seek.policy import gateway_limit
     folder = Path(folder)
+    gateway_limit.verify(gateway_limit.scope_for(folder))
     budget_dir = os.environ.get('SEEK_REVIEW_BUDGET_DIR')
     budget = ModelRequestBudget.resume(budget_dir) if budget_dir else None
     wire = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode('utf-8')
@@ -113,4 +115,7 @@ def send_review(endpoint, token, payload, receipt, folder):
             if budget: budget.check_available()
             return True
         return False
-    return transport_retry.request(send, retryable, log, before=before)
+    def guarded_send():
+        return gateway_limit.run(folder, "review", wire, send,
+                                 logical_key=os.environ.get("SEEK_REVIEW_LOGICAL_KEY"))
+    return transport_retry.request(guarded_send, retryable, log, before=before)

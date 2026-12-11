@@ -134,7 +134,17 @@ class UnifiedVision:
                 request_budget(self).check_available()
                 return True
             return False
-        return transport_retry.request(lambda: self._ground_once(row), can_retry,
+        from . import gateway_limit
+        def guarded_ground():
+            key = f"{row['step']}:{self.camera}"
+            try:
+                return gateway_limit.run(self.folder, 'perception', key.encode(),
+                    lambda: self._ground_once(row), logical_key=key)
+            except RuntimeError as error:
+                if str(error).startswith('Perception HTTP ') and gateway_limit.gateway_error(error):
+                    return False
+                raise
+        return transport_retry.request(guarded_ground, can_retry,
             lambda event, **fields: self.log('transport_' + event, step=row['step'], **fields))
 
     def _ground_once(self, row):
@@ -210,6 +220,8 @@ class UnifiedVision:
             return True
         except (requests.RequestException,ValueError,KeyError,RuntimeError,json.JSONDecodeError) as error:
             self.log('request_failed',request=request,step=row['step'],error=type(error).__name__+': '+str(error))
+            if str(error).startswith('Perception HTTP 5'):
+                raise
             if transport_retry.enabled() and isinstance(error, (transport_retry.TransportInterruption,
                     requests.Timeout, requests.ConnectionError, requests.exceptions.ChunkedEncodingError)):
                 raise

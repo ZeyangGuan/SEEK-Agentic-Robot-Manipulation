@@ -10,7 +10,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from . import transport_retry
+from . import gateway_limit, transport_retry
 from .eval_failure import safe_error_code
 from .provider_compat import (RESPONSES, from_wire_response, provider_cache_usage, to_wire_payload,
                               validate_api_mode, validate_endpoint)
@@ -116,12 +116,23 @@ class ModelGateway:
         logical_id = str(uuid4())
         repeats = {}
         attempt = 0
+        gateway_failures = 0
+        folder = getattr(self.budget(), 'folder', None)
+        body = json.dumps(payload, sort_keys=True).encode() if folder is not None else None
         while True:
             attempt += 1
             try:
-                response = self._attempt(payload, logical_id, attempt)
+                if folder is None:
+                    response = self._attempt(payload, logical_id, attempt)
+                else:
+                    response = gateway_limit.run(folder, REQUEST_KIND, body,
+                        lambda: self._attempt(payload, logical_id, attempt), logical_key=str(turn))
                 break
             except RequestTransportError as error:
+                if folder is None and gateway_limit.gateway_error(error) is not None:
+                    gateway_failures += 1
+                    if gateway_failures >= gateway_limit.LIMIT:
+                        raise gateway_limit.GatewayHold("gateway_failure_limit") from error
                 self.budget().check_available()
                 if self._final(error, attempt, repeats):
                     raise
