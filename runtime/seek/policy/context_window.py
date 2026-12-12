@@ -199,6 +199,15 @@ class ContextArchive:
             raise ValueError('context_reads requires 1..12 page requests')
         if type(limit) is not int or not 1<=limit<=12:
             raise ValueError('limit must be 1..12')
+        cached = None
+
+        def load(ref):
+            nonlocal cached
+            if cached is None or ref != cached[0]:
+                cached = None
+                cached = (ref, self.get(ref))
+            return cached[1]
+
         results=[]
         for request in context_reads:
             if (not isinstance(request,dict) or 'context_ref' not in request or
@@ -207,7 +216,7 @@ class ContextArchive:
             selected=dict(path=[],offset=0,limit=limit,query='')
             selected.update(deepcopy(request))
             try:
-                result=self.read(**selected)
+                result=self._read(load, **selected)
             except (ValueError,TypeError,KeyError,IndexError,FileNotFoundError) as error:
                 result=dict(error=str(error),executed=False)
             results.append(dict(request=selected,result=result))
@@ -215,6 +224,10 @@ class ContextArchive:
                     scope='Exact requested context pages; each result has independent coverage')
 
     def read(self, context_ref, path=(), offset=0, limit=12, query='', evidence_ids=(), filters=None):
+        return self._read(self.get, context_ref, path, offset, limit, query, evidence_ids, filters)
+
+    @staticmethod
+    def _read(load, context_ref, path, offset, limit, query, evidence_ids=(), filters=None):
         if not isinstance(query,str) or len(query)>500:
             raise ValueError('query must be a string of at most 500 characters')
         if evidence_ids or filters:
@@ -223,7 +236,7 @@ class ContextArchive:
             raise ValueError('path must contain exact object keys/list indexes')
         if type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=12:
             raise ValueError('offset must be nonnegative and limit must be 1..12')
-        value = self.get(context_ref)
+        value = load(context_ref)
         for key in path:
             if isinstance(value,list) and (type(key) is not int or key<0):
                 raise ValueError('List paths require nonnegative integer indexes')
