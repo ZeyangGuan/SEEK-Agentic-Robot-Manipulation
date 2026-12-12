@@ -1,4 +1,7 @@
 from copy import deepcopy
+import gzip
+
+from .snapshot_io import atomic_bytes
 from .mechanism_program import ProgramError
 
 GUIDANCE = '''
@@ -51,15 +54,18 @@ def validate_proposal(proposal):
 
 
 def persist(model, atomic_json):
-    current, incoming = knowledge(model.seek_bank), knowledge(model.seek_base)
+    current, incoming = knowledge(model.seek_bank), model.seek_frozen_knowledge
     if getattr(model, 'seek_episode_adaptation', False):
         for key in ('episodes', 'improvement_history', 'methods'):
             if current[key] != incoming[key]:
                 raise RuntimeError('Episode adaptation changed fixed knowledge: '+key)
     elif current != incoming:
         raise RuntimeError('Frozen reusable knowledge changed')
-    atomic_json(model.seek_output.with_name('evaluation_trace_memory.json'), model.seek_bank)
-    model.seek_output.write_bytes(model.seek_input.read_bytes())
+    zipped = model.seek_output.suffix == '.gz'
+    trace = 'evaluation_trace_memory.json.gz' if zipped else 'evaluation_trace_memory.json'
+    atomic_json(model.seek_output.with_name(trace), model.seek_bank)
+    image = model._seek_input_snapshot
+    atomic_bytes(model.seek_output, image if zipped else gzip.decompress(image))
     if getattr(model, 'seek_episode_adaptation', False):
         prior_programs = {p['id'] for p in incoming['programs']}
         prior_operations = {p['id'] for p in incoming['operations']['versions'] or []}

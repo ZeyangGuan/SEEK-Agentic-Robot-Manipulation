@@ -2,7 +2,7 @@ from copy import deepcopy
 import json,os
 from pathlib import Path
 from seek.policy.mechanism_program import ProgramError,digest,validate_candidate
-from seek.policy.execution_policy import ABI,FEEDBACK_ABI,proposal_schema
+from seek.policy.execution_policy import ABI,FEEDBACK_ABI,atomic_json,proposal_schema
 from seek.policy.improvement_memory import (append_review,improvement_context,
     lesson_context,lesson_schema,audit_lessons,LESSON_GUIDANCE,GUIDANCE as IMPROVEMENT_GUIDANCE)
 from seek.policy.review_learning import (GUIDANCE as LEARNING_GUIDANCE, handoff_evidence,
@@ -10,6 +10,7 @@ from seek.policy.review_learning import (GUIDANCE as LEARNING_GUIDANCE, handoff_
 from seek.policy.context_view import GUIDANCE as CONTEXT_GUIDANCE,review_view
 from seek.policy.provider_compat import to_wire_payload
 from tools.review_transport import send_review,save
+from seek.policy.snapshot_io import load_snapshot, snapshot_path
 from seek.policy.plan_memory import PROGRAM_ABI,accept_program,require_compatible
 from seek.policy.experience_control import GUIDANCE as EXPERIENCE_GUIDANCE
 from seek.policy.experience_access import (GUIDANCE as ACCESS_GUIDANCE,LOOKUP_LIMIT,CONTEXT_LOOKUP_LIMIT,
@@ -119,8 +120,9 @@ def validate_review(memory,proposal,initial_context=None,evidence_memory=None,le
     return candidate,dict(accepted=True,decision='replace',status='provisional',program=key,validation=check,**learning)
 
 def review(root,report):
-    episode=report['episode'];path=root/f'memory_{episode}.json';memory=json.loads(path.read_text())
-    directory=root/f'review_{episode}';directory.mkdir(exist_ok=False);save(directory/'input_memory.json',memory)
+    episode=report['episode'];path=snapshot_path(root, episode);memory=load_snapshot(path)
+    directory=root/f'review_{episode}';directory.mkdir(exist_ok=False)
+    atomic_json(directory / ('input_memory.json.gz' if path.suffix == '.gz' else 'input_memory.json'), memory)
     trace=Path(report['trace']);transitions=[t for t in memory['transitions'] if t['episode']==episode]
     archives=memory.setdefault('observation_archives',{})
     archives.update(lineage_archives(path));archives[str(episode)]=str(trace/'observations.jsonl')
@@ -260,7 +262,7 @@ def review(root,report):
                        ('transitions','episodes','motion_evidence','effects','episode_outcomes','control_experience','teacher_updates','errors')):
                     raise RuntimeError('Review attempted to modify raw evidence')
                 append_review(memory,candidate,proposal,audit,packet['errors'],handoffs=handoffs)
-                save(path,candidate);outcome=audit
+                atomic_json(path,candidate);outcome=audit
             except (ValueError,TypeError,KeyError) as error:
                 if not review_counted:reviews+=1
                 audit=dict(accepted=False,decision='repair_required',error=str(error),proposal=proposal)

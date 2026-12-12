@@ -16,7 +16,7 @@ This document maps the method described in the paper to the implementation in
 
 | Paper | Meaning | Implementation |
 |---|---|---|
-| $\mathcal K_k=\{\mathcal E_k,\Pi_k\}$ | Knowledge after attempt $k$ | One JSON snapshot, `memory_<k>.json` |
+| $\mathcal K_k=\{\mathcal E_k,\Pi_k\}$ | Knowledge after attempt $k$ | One JSON snapshot, optionally gzip-compressed |
 | $\Pi_k=(P_k,\mathcal O_k)$ | SEPP: main program and named operations | `programs`, `active`, and `operation_knowledge` in the snapshot |
 | $\mathcal E_k$ | PAEB: accumulated execution evidence | `transitions`, `episodes`, `improvement_history`, and the per-attempt record lists |
 | $e_t=(x_t,a_t,x_{t+1},c_t,\ell_t)$ | One executed action with its measured effect | One entry of `transitions`, ID `e<attempt>:t<step>` |
@@ -156,10 +156,10 @@ records are never modified by a review.
 
 ## Snapshots and what resets
 
-Attempt $k$ reads `memory_<k-1>.json` and writes `memory_<k>.json`; the input file
-is hashed on load and is never modified. The review then updates
-`memory_<k>.json` in place and saves its own inputs and outputs under
-`review_<k>/`.
+Attempt $k$ reads the previous snapshot and writes `memory_<k>.json` or
+`memory_<k>.json.gz`. The runtime hashes the input on load and leaves it
+unchanged. Review updates the output snapshot in place and saves its inputs and
+outputs under `review_<k>/`.
 
 At the start of every attempt the runtime clears all scene-dependent state: role
 bindings, active objectives, candidate plans, tracking state, operation
@@ -169,10 +169,10 @@ are carried over.
 For evaluation on unseen layouts, `SEEK_FREEZE_LEARNING=1` keeps incoming programs
 and operations fixed while observations and execution feedback remain available.
 Adding `SEEK_EPISODE_ADAPTATION=1` allows program and operation revisions within
-the episode; this is the evaluation protocol of the paper. In both modes the
-reusable output is restored byte-for-byte from the input; local evidence is saved
-separately in `evaluation_trace_memory.json`. The next episode starts from the same
-snapshot, and no post-attempt review runs.
+the episode, as in the paper. Both modes restore the input snapshot in the
+requested output format and store episode evidence separately in
+`evaluation_trace_memory.json` or `evaluation_trace_memory.json.gz`. The next
+episode starts from the same snapshot, and no post-attempt review runs.
 
 ## Module index
 

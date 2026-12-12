@@ -1,6 +1,6 @@
 from copy import deepcopy
 from dataclasses import replace
-import hashlib,json,os,time
+import gzip,hashlib,json,os,time
 from pathlib import Path
 import cv2
 import numpy as np
@@ -16,6 +16,7 @@ from .context_view import GUIDANCE as CONTEXT_GUIDANCE,action_view
 from .prompt_layout import ACTION_GUIDANCE,action_inputs,with_cache_key
 from .motion_query import CapabilityRequest, selected_motion_request
 from .motion_retrieval import MotionEvidenceIndex
+from .snapshot_io import atomic_json
 from .effect_evidence import measure_patch,update_effects,current_effects,effect_counts
 from .candidate_plan import CandidatePlan,command_delta
 from .plan_memory import SCHEMA,PROGRAM_ABI,accept_program,require_compatible
@@ -38,12 +39,6 @@ from .manipulation_contract import ACTOR_ROLE, assemble_instructions
 from .review_observations import (observation_tool, inspect_observations, lineage_archives,
     GUIDANCE as OBSERVATION_GUIDANCE)
 
-
-def atomic_json(path,value):
-    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
-    temporary=path.with_suffix(path.suffix+'.tmp')
-    temporary.write_text(json.dumps(value,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8')
-    temporary.replace(path)
 
 executed_delta=command_delta
 
@@ -365,6 +360,10 @@ def proposal_schema(horizon=5):
         state_update=dict(anyOf=[dict(type='object'),dict(type='null')]),intent=intent_schema()))
 
 class Model(Transport):
+    @property
+    def seek_base(self):
+        return json.loads(gzip.decompress(self._seek_input_snapshot))
+
     def __init__(self,cfg):
         self.seek_frozen=os.environ.get('SEEK_FREEZE_LEARNING')=='1'
         self.seek_episode_adaptation=os.environ.get('SEEK_EPISODE_ADAPTATION')=='1'
@@ -372,11 +371,22 @@ class Model(Transport):
             raise ValueError('Episode adaptation requires fixed incoming/output memory')
         self.seek_code_frozen=self.seek_frozen and not self.seek_episode_adaptation
         self.seek_input=Path(os.environ['SEEK_MEMORY']);self.seek_output=Path(os.environ['SEEK_OUTPUT'])
-        self.seek_base=json.loads(self.seek_input.read_text());self.seek_input_sha=hashlib.sha256(self.seek_input.read_bytes()).hexdigest()
+        raw = self.seek_input.read_bytes()
+        self.seek_input_sha = hashlib.sha256(raw).hexdigest()
+        if self.seek_input.suffix == '.gz':
+            self._seek_input_snapshot = raw
+            self.seek_bank = self.seek_base
+        else:
+            self._seek_input_snapshot = gzip.compress(raw, compresslevel=1, mtime=0)
+            self.seek_bank = json.loads(raw)
+        del raw
+        if self.seek_frozen:
+            from .frozen_evaluation import knowledge
+            self.seek_frozen_knowledge = knowledge(self.seek_bank)
         self.seek_episode=int(os.environ['SEEK_EPISODE']);self.seek_trackers={}
-        if self.seek_base.get('schema')!=SCHEMA:raise ValueError('SEEK requires seek-memory; use tools/migrate_plan_memory.py for explicit evidence migration')
-        if self.seek_base.get('active'):require_compatible(self.seek_base,self.seek_base['active'])
-        if any(e['episode']>=self.seek_episode for e in self.seek_base['episodes']):raise ValueError('Future episode in memory')
+        if self.seek_bank.get('schema')!=SCHEMA:raise ValueError('SEEK requires seek-memory; use tools/migrate_plan_memory.py for explicit evidence migration')
+        if self.seek_bank.get('active'):require_compatible(self.seek_bank,self.seek_bank['active'])
+        if any(e['episode']>=self.seek_episode for e in self.seek_bank['episodes']):raise ValueError('Future episode in memory')
         super().__init__(cfg)
         c=self.dialogue_config
         previous=(f'Predict exactly {c.predict_horizon} steps per act; execute at most {c.execute_horizon}. '
@@ -405,7 +415,8 @@ class Model(Transport):
     def reset(self):
         for v in getattr(self,'seek_trackers',{}).values():v.close()
         super().reset()
-        self.seek_bank=deepcopy(self.seek_base);self.seek_state={};self.seek_plan=None;self.seek_plan_number=0;self.seek_program=Program(DEFAULT_PROGRAM)
+        self.seek_bank = self.seek_base
+        self.seek_state={};self.seek_plan=None;self.seek_plan_number=0;self.seek_program=Program(DEFAULT_PROGRAM)
         archives=self.seek_bank.setdefault('observation_archives',{})
         archives.update(lineage_archives(self.seek_input))
         archives[str(self.seek_episode)]=str(self.episode_dir/'observations.jsonl')

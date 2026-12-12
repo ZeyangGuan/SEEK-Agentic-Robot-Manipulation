@@ -95,13 +95,18 @@ The launcher writes a timestamped directory under `--results-root` containing
 output snapshot holds everything in the input snapshot plus the evidence and
 online procedure revisions from this attempt.
 
+For gzip compression, set `SEEK_OUTPUT` to `$RUN_ROOT/memory_1.json.gz` before
+launching the first attempt. Use that file as `SEEK_MEMORY` for the next attempt.
+Keep only one snapshot per attempt, either `.json` or `.json.gz`.
+
 ## Review the attempt
 
 The launcher does not run the post-attempt review. Run it once the attempt has
 exited normally with a valid benchmark score:
 
 1. Append the attempt's outcome to `episodes` in the output snapshot.
-2. Call `tools.review.review(root, report)`. It reads `root/memory_<k>.json`,
+2. Call `tools.review.review(root, report)`. It reads `memory_<k>.json`
+   or `memory_<k>.json.gz` from the run directory,
    sends the review request using the model and reasoning effort in
    `root/profile.json`, and writes the reviewed snapshot back to the same file.
    Its inputs, requests, and decision are saved under `root/review_<k>/`.
@@ -110,6 +115,7 @@ exited normally with a valid benchmark score:
 import json, os
 from collections import Counter
 from pathlib import Path
+from seek.policy.snapshot_io import atomic_json, load_snapshot, snapshot_path
 from tools.review import review
 
 def rows(path):
@@ -131,12 +137,12 @@ report = dict(
     execution_sources=dict(Counter(t['source'] for t in rows(trace / 'seek_transitions.jsonl'))),
     policy_outcome=native.get('policy_outcome'))
 
-snapshot = root / f'memory_{k}.json'
-memory = json.loads(snapshot.read_text())
+snapshot = snapshot_path(root, k)
+memory = load_snapshot(snapshot)
 memory['episodes'].append({key: report[key] for key in (
     'episode', 'layout', 'success', 'score', 'final_step',
     'all_model_requests', 'execution_sources', 'policy_outcome')})
-snapshot.write_text(json.dumps(memory))
+atomic_json(snapshot, memory)
 
 print(review(root, report)['outcome'])
 ```
@@ -177,9 +183,11 @@ export SEEK_OUTPUT="$EVAL_ROOT/episode_$n/memory_out.json"
 export SEEK_EPISODE=6
 ```
 
-The output snapshot is restored byte-for-byte from the input; the evidence and
-revisions of the episode are saved next to it in `evaluation_trace_memory.json`
-and `episode_adaptation_audit.json`. No post-attempt review is run. Add
+Evaluation preserves the input bytes when both snapshots use the same format.
+Changing formats only compresses or decompresses those bytes. Episode evidence
+goes to `evaluation_trace_memory.json` or `evaluation_trace_memory.json.gz` to
+match the output format. The adaptation audit stays in
+`episode_adaptation_audit.json`. No post-attempt review is run. Add
 `--variant random` for the randomized layouts of the Generalization tasks.
 With `SEEK_FREEZE_LEARNING=1` alone, procedures are fixed for the whole episode.
 
