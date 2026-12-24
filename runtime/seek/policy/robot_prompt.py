@@ -1,3 +1,6 @@
+from .robot_profile import described, policy_ends_episode
+
+
 ARM_WORKSPACE_GUIDANCE = (
     "Arm-selection strategy: prefer the left arm for the robot's left workspace and the right arm for its right workspace. "
     'Keep the arms uncrossed. This does not define a fixed x-coordinate cutoff or a midline exclusion band; '
@@ -15,8 +18,9 @@ GRIPPER_GUIDANCE = (
     'gripper_target is the executor target, also retained as the legacy ee_joint_state alias. '
     'Neither a target nor an aperture alone confirms grasp success; judge retention from observations.'
 )
+ROBOT = 'dual ARX X5'
 ROLE = (
-    'Control dual ARX X5 from RGB, task instruction and proprioception using exactly one act call per turn. '
+    'Control {robot} from RGB, task instruction and proprioception using exactly one act call per turn. '
     'Reason internally; execution_note is a brief intent/uncertainty note. '
     'Do not access simulator object poses, rewards, task code or layouts.'
 )
@@ -49,6 +53,7 @@ EXECUTION = (
 CURRENT_IMAGES = 'Tool images show the current observation after the executed prefix. '
 SAMPLED_IMAGES = 'Tool images show sampled, already executed observations. '
 CONTINUE = 'Continue until the environment ends the episode.'
+FINISH = 'End the episode yourself once the task is complete.'
 EXAMPLES = (
     'Earlier examples are separate trajectories. Learn progression and action scale, then adapt to current RGB; '
     'do not blindly replay coordinates or assume matching object layouts. '
@@ -70,15 +75,28 @@ def horizon_sentence(settings):
     return template.format(predict_horizon=settings.predict_horizon, execute_horizon=settings.execute_horizon)
 
 
+def role_text():
+    return ROLE.format(robot=described('robot', ROBOT))
+
+
+def strategy_text():
+    return described('strategy', ARM_WORKSPACE_GUIDANCE + ' ' + ARM_POSTURE_GUIDANCE)
+
+
+def gripper_text():
+    return described('gripper', GRIPPER_GUIDANCE)
+
+
 def control_prompt(settings):
     commands = EE_DELTA_COMMANDS if settings.action_space == 'ee_delta' else JOINT_COMMANDS
     limits = dict(max_translation_m=settings.max_translation_m, max_rotation_rad=settings.max_rotation_rad,
                   max_joint_increment_rad=settings.max_joint_increment_rad)
     images = CURRENT_IMAGES if settings.feedback_frames == 1 else SAMPLED_IMAGES
+    ending = FINISH if policy_ends_episode() else CONTINUE
     sections = [
-        ROLE,
-        FRAMES + ARM_WORKSPACE_GUIDANCE + ' ' + ARM_POSTURE_GUIDANCE + ' ' + GRIPPER_GUIDANCE,
-        ROW_FORMAT + commands.format(**limits) + horizon_sentence(settings) + EXECUTION + images + CONTINUE,
+        role_text(),
+        described('frames', FRAMES) + strategy_text() + ' ' + gripper_text(),
+        ROW_FORMAT + commands.format(**limits) + horizon_sentence(settings) + described('execution', EXECUTION) + images + ending,
         EXAMPLES,
     ]
     if settings.ik_continuity_guard:

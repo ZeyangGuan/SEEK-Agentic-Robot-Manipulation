@@ -68,10 +68,10 @@ def replay(source, case_ids, evidence, memory, observation_path, initial_context
             result = function(archive, step, *args)
             measurements.append(dict(operation=name, arguments=deepcopy(args), result=result))
             return result
-        from .execution_policy import TOOL_GEOMETRY
+        from .tool_geometry import tool_bounds
         capabilities = dict(
             segment_rgb=lambda camera,text: measure('segment_rgb',segment_rgb,camera,text),
-            measure_rgb=lambda views,z,pose=None: measure('measure_rgb',measure_rgb,views,z,pose,TOOL_GEOMETRY),
+            measure_rgb=lambda views,z,pose=None: measure('measure_rgb',measure_rgb,views,z,pose,tool_bounds()),
             locate_rgb_point=lambda *a: measure('locate_rgb_point',locate_rgb_point,*a),
             measure_region=lambda *a: measure('measure_region', measure_region, *a),
             measure_patch=lambda *a: measure('measure_patch', measure_patch, *a),

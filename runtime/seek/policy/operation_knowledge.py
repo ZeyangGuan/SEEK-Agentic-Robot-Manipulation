@@ -1,5 +1,5 @@
 from copy import deepcopy
-from .mechanism_program import Program, ProgramError, digest, source_schema
+from .mechanism_program import ProgramError, digest, new_program, source_schema
 from .plan_memory import PROGRAM_ABI
 
 
@@ -92,7 +92,7 @@ def prepare_updates(proposals,known,episode,step,versions=()):
                     raise ProgramError(f'Operation edit {index+1} old matches {matches} times; include unique exact context')
                 source=source.replace(edit['old'],edit['new'],1)
             resolved['source']=source
-        program=Program(resolved['source'])
+        program=new_program(resolved['source'])
         records.append(dict(id=digest([p['name'],program.sha]),**resolved,abi=PROGRAM_ABI,
             origin_episode=episode,origin_step=step,status='provisional'))
     return records

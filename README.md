@@ -1,7 +1,7 @@
 <h1 align="center">SEEK</h1>
 
 <p align="center">
-  <b>Self-Evolution through Execution Knowledge for Agentic Robot Manipulation</b>
+  <b>Self-Evolution through Execution Knowledge for Robot-Use Agents</b>
 </p>
 
 <p align="center">
@@ -206,7 +206,7 @@ If you find SEEK useful, please cite the [paper](https://arxiv.org/abs/2611.3391
 ```bibtex
 @article{guan2026seek,
   title   = {{SEEK}: Self-Evolution through Execution Knowledge
-             for Agentic Robot Manipulation},
+             for Robot-Use Agents},
   author  = {Guan, Zeyang and Zhao, Qihao and Gong, Rui and Zhang, Haitian and
              Dai, Yalun and Huang, Yangyu and Xiao, Lingao and Du, Haozhe and
              Yu, Xuehui and Lu, Ye and Gao, Jianjun and Wang, Ruoyu and

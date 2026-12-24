@@ -2,7 +2,7 @@ from copy import deepcopy
 import json,os
 from pathlib import Path
 from seek.policy.mechanism_program import ProgramError,digest,validate_candidate
-from seek.policy.execution_policy import ABI,FEEDBACK_ABI,atomic_json,proposal_schema
+from seek.policy.execution_policy import program_interface,feedback_interface,atomic_json,proposal_schema
 from seek.policy.improvement_memory import (append_review,improvement_context,
     lesson_context,lesson_schema,audit_lessons,LESSON_GUIDANCE,GUIDANCE as IMPROVEMENT_GUIDANCE)
 from seek.policy.review_learning import (GUIDANCE as LEARNING_GUIDANCE, handoff_evidence,
@@ -17,7 +17,7 @@ from seek.policy.experience_access import (GUIDANCE as ACCESS_GUIDANCE,LOOKUP_LI
     recall_tool,lookup,validate_lookup_arguments,is_context_lookup,available_ids,error_records,attach_teacher_evidence)
 from seek.policy.candidate_conditions import GUIDANCE as CONDITION_GUIDANCE
 from seek.policy.dialogue_policy import canonical_tool_history
-from seek.policy.robot_prompt import ARM_WORKSPACE_GUIDANCE, ARM_POSTURE_GUIDANCE, GRIPPER_GUIDANCE
+from seek.policy.robot_prompt import strategy_text, gripper_text
 from seek.policy.boundary_learning import (GUIDANCE as BOUNDARY_GUIDANCE, boundary_evidence,
     boundary_index, selected_boundary_view, load_contexts, selected_steps, read_observations, image_parts)
 from seek.policy.review_replay import replay_tool, replay
@@ -45,9 +45,9 @@ def review_prompt():
          'A blocked episode is a terminal policy outcome, not an infrastructure fault. '
          'Correct interface errors using the exact validation feedback.'),
         ('Robot planning strategies and gripper semantics',
-         ARM_WORKSPACE_GUIDANCE+' '+ARM_POSTURE_GUIDANCE+' '+GRIPPER_GUIDANCE),
-        ('Executable program interface', ABI),
-        ('Feedback and measurement reference', FEEDBACK_ABI),
+         strategy_text()+' '+gripper_text()),
+        ('Executable program interface', program_interface()),
+        ('Feedback and measurement reference', feedback_interface()),
         ('Reusable operations and evidence memory',
          OPERATION_GUIDANCE+IMPROVEMENT_GUIDANCE+LESSON_GUIDANCE+EXPERIENCE_GUIDANCE),
         ('Review evidence and next-episode checks', LEARNING_GUIDANCE+BOUNDARY_GUIDANCE+OBSERVATION_GUIDANCE),

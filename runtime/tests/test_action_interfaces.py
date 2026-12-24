@@ -2,7 +2,8 @@ from copy import deepcopy
 import json,unittest
 from unittest.mock import patch
 import policy_fixture as fixture
-from seek.policy.mechanism_program import Program,ProgramError
+import numpy as np
+from seek.policy.mechanism_program import Program,ProgramError,validate_candidate
 from seek.policy.review_replay import replay
 
 
@@ -26,6 +27,17 @@ class ActionInterfaceTests(unittest.TestCase):
         self.assertEqual(m.seek_bank,before)
         self.assertFalse(hasattr(m,'_fit_request'));self.assertFalse(hasattr(m.seek_experience,'propose'))
         self.assertEqual(len(m.seek_bank['transitions']),3)
+
+    def test_measured_numbers_can_be_used_in_an_action(self):
+        source=("def decide(ctx,state):\n box=measure_region()['bbox']\n"
+                " return {'kind':'act','action':[box[0]]+[0]*13,'reason':'','on_execution':None}")
+        measured={'measure_region':lambda:dict(bbox=[(np.int64(3)+1)/8,.5,1.,1.])}
+        action=Program(source).run({},capabilities=measured)['action']
+        self.assertEqual(action,[.5]+[0]*13);self.assertIs(type(action[0]),float)
+
+    def test_nested_functions_are_refused_before_execution(self):
+        with self.assertRaisesRegex(ProgramError,'move at line 2'):
+            validate_candidate("def decide(ctx,state):\n def move():\n  return 0\n return {'kind':'ask','reason':''}",[])
 
     def test_retired_capabilities_are_absent_and_cannot_execute(self):
         caps=self.model._capabilities(self.model._context())

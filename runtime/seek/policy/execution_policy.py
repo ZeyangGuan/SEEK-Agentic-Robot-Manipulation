@@ -30,9 +30,11 @@ from .boundary_learning import capture_boundary, learning_agenda, online_learnin
 from .context_window import ContextArchive,bound_payload,operation_source_ids
 from .visual_measurements import measure_region, center_surface, GUIDANCE as VISUAL_GUIDANCE
 from .segmented_geometry import segment_geometry, GUIDANCE as SEGMENT_GUIDANCE
-from .rgb_perception import measure_rgb, locate_rgb_point, segment_rgb, GUIDANCE as RGB_GUIDANCE
+from .rgb_perception import measure_rgb, locate_rgb_point, segment_rgb, guidance as rgb_guidance
 from .rigid_geometry import GUIDANCE as GEOMETRY_GUIDANCE
-from .tool_geometry import TOOL_GEOMETRY, tool_base_relation
+from .robot_profile import COMPLETE_DECISION, COMPLETE_GUIDANCE, described, policy_ends_episode
+from .robot_prompt import ROBOT
+from .tool_geometry import TOOL_GEOMETRY, TOOL_TEXT, tool_base_relation, tool_bounds, tool_geometry
 from .operation_knowledge import (OperationKnowledge, prepare_updates, updates_schema,
     invocation_schema, invocation_state, GUIDANCE as OPERATION_GUIDANCE)
 from .manipulation_contract import ACTOR_ROLE, assemble_instructions
@@ -64,7 +66,7 @@ def referenced_observations(state,episode,archive,current_step):
     return steps
 
 
-ABI='''SEPP executable mechanism (seek-control).
+ABI_TEMPLATE='''SEPP executable mechanism (seek-control).
 The program may interpret observations, choose actions and recover. No predefined grasp
 phases or diagnosis labels are required. One act tool returns actions (up to the configured candidate horizon), execution_note,
 bindings (optional named roles with CURRENT camera-local normalized xyxy boxes), program,
@@ -133,31 +135,7 @@ Role center is [x,y] in the declared camera tile PIXELS; u/v and feature role.<n
 normalized to that tile. area is pixels squared; normalized_area is the image fraction.
 Do not compare center directly to a normalized bbox or add the triptych tile offset.
 Unknown features are null.
-ctx.tool_geometry gives fixed X5 hardware geometry in the observed link6 frame.
-Each inner pad spans inner_pad_x and inner_pad_z. With measured gripper joints [j7,j8],
-the two inner-face y coordinates are inner_pad_y_at_zero_joint + [j7,-j8].
-Use bounds = ctx['tool_geometry']['outer_bounds'] for the whole-tool geometry.
-bounds['base'] and bounds['fingers_at_zero_joint'] are axis-aligned mesh envelopes
-in link6. The joint axes are bounds['finger_joint_axes'], in the same nested object.
-For finger i, translate bounds['fingers_at_zero_joint'][i] by
-bounds['finger_joint_axes'][i] times measured gripper_joint_positions[i]
-(or the candidate joint position when evaluating a proposed opening).
-Transform all eight corners by the EE pose when comparing tool space with visible
-surface bounds.
-These envelopes cover the whole tool, include empty space, and are not contact measurements.
-ctx.tool_base_relation compares the two fixed base envelopes at the current observed
-EE poses. Motion queries return result.tool_base_relations for current and candidate
-poses plus axis_gap_change_m. A positive axis gap certifies base-box separation;
-overlap is only a possible interference cue. Use actual response and RGB to interpret
-it, including when a useful hold by one arm obstructs the other's goal. The control
-program can compare current/candidate relations when choosing coordinated passage,
-separation or useful work by the other arm. Geometry alone does not reject an action
-or prevent departure from overlap. Fingers, arm links and swept paths are not checked.
-For a local tool point r, its environment position is ee_xyz + R(ee_quaternion) * r;
-to place it at a visually estimated point g, the link6 target is g - R(q) * r.
-These dimensions replace guessed EE-to-finger offsets; they do not supply object
-height, contact, retention or an ideal grasp point. Choose contact from current RGB.
-history is the last 24 actual receipts; experience samples up to 48 actual prior-episode receipts.
+__TOOL_TEXT__history is the last 24 actual receipts; experience samples up to 48 actual prior-episode receipts.
 Both contain before/action/after, IDs and source episodes. Complete records remain available through recall_experience.
 Return {'kind':'act','action':[14 numbers],'on_execution':{},'reason':'...', 'diagnosis':anything JSON},
 or {'kind':'cached','reason':'...'} to execute the next teacher prediction,
@@ -165,7 +143,7 @@ or {'kind':'continue','state_update':{},'reason':'measured basis for local trans
 or {'kind':'delegate','reason':'use the current objective/candidates under local checks'},
 or {'kind':'ask','state_update':{},'reason':'specific missing information, error or capability needed'},
 or {'kind':'blocked','reason':'why no supported action can continue'} to END this episode.
-blocked is terminal: the current state is scored and this rollout cannot resume.
+__COMPLETE_DECISION__blocked is terminal: the current state is scored and this rollout cannot resume.
 Use blocked for an actual missing prerequisite/capability that prevents continuation,
 not merely incomplete certainty. No action candidate is made feasible by a belief.
 Any decision may supply state_update for CURRENT evidence. act/cached may also supply on_execution
@@ -231,8 +209,14 @@ reference query. New bindings have a new generation. Interpretation may use any 
 If unknown, request genuinely new information or a bounded physical information action; do not invent
 measurements or repeat observation-only requests with unchanged evidence. An exactly repeated request
 with unchanged observation, program, state, bindings, candidates and feedback ends as unresolved;
-there is no failure-count switch or task-specific recovery. Continue until native end or explicit blocked.
-'''.replace('__CPU_BUDGET_SECONDS__',str(DEFAULT_CPU_BUDGET_SECONDS))
+there is no failure-count switch or task-specific recovery. __EPISODE_END__'''.replace('__CPU_BUDGET_SECONDS__',str(DEFAULT_CPU_BUDGET_SECONDS))
+
+
+def program_interface():
+    ends=policy_ends_episode()
+    return (ABI_TEMPLATE.replace('__TOOL_TEXT__',described('tool',TOOL_TEXT))
+        .replace('__COMPLETE_DECISION__',COMPLETE_DECISION if ends else '')
+        .replace('__EPISODE_END__',COMPLETE_GUIDANCE if ends else 'Continue until native end or explicit blocked.\n'))
 
 DEFAULT_PROGRAM="""def decide(ctx,state):
  assessed=control_status()
@@ -248,7 +232,7 @@ DEFAULT_PROGRAM="""def decide(ctx,state):
   return {'kind':'cached','reason':'Use the checked teacher plan'}
  return {'kind':'ask','reason':assessed['reason'],'diagnosis':{'learning':assessed,'candidate_plan':ctx['candidate_plan']}}"""
 
-FEEDBACK_ABI='''
+FEEDBACK_TEMPLATE='''
 Feedback capabilities under ABI 4; SEEK source programs require explicit migration/review:
 ctx.capabilities.motion_query advertises the live execution-side numerical solver.
 realize_motion(action, mode) is a pure local query, with mode exact or prefix.
@@ -325,9 +309,19 @@ but cannot request or execute motion. Use it for task-effect state and event
 confirmation; decide then chooses control using that updated observation state.
 blocked ends the current episode and scores its present state. A later authorized
 episode is a new rollout, not a resumption. It is distinct from a transport pause.
-'''+VISUAL_GUIDANCE+SEGMENT_GUIDANCE+GEOMETRY_GUIDANCE+RGB_GUIDANCE
+'''
 
-class MechanismBlocked(RuntimeError):pass
+
+def feedback_interface():
+    return FEEDBACK_TEMPLATE+VISUAL_GUIDANCE+SEGMENT_GUIDANCE+GEOMETRY_GUIDANCE+rgb_guidance()
+
+
+class MechanismBlocked(RuntimeError):
+    termination='blocked'
+
+
+class TaskComplete(MechanismBlocked):
+    termination='complete'
 
 def empty_memory(task):
     from .builtin_operations import initial_operation_knowledge
@@ -394,12 +388,12 @@ class Model(Transport):
         self.seek_prediction_contract=prediction_contract(c.predict_horizon)
         self.prompt=self.prompt.replace(previous,self.seek_prediction_contract)
         self.prompt=self.prompt.replace(
-            'Control dual ARX X5 from RGB, task instruction and proprioception using exactly one act call per turn.',
-            'Control dual ARX X5 through the action and program interfaces below.')
+            'Control '+described('robot',ROBOT)+' from RGB, task instruction and proprioception using exactly one act call per turn.',
+            'Control '+described('robot',ROBOT)+' through the action and program interfaces below.')
         self.prompt=assemble_instructions(ACTOR_ROLE, [
             ('Robot commands, executor limits and planning strategies', self.prompt),
-            ('Executable program interface', ABI),
-            ('Feedback and measurement reference', FEEDBACK_ABI),
+            ('Executable program interface', program_interface()),
+            ('Feedback and measurement reference', feedback_interface()),
             ('Reusable operations and evidence memory', OPERATION_GUIDANCE+GUIDANCE+LESSON_GUIDANCE+EXPERIENCE_GUIDANCE),
             ('Candidate batches and observation boundaries', CONDITION_GUIDANCE+HORIZON_GUIDANCE+PROGRESS_GUIDANCE),
             ('Evidence access and request layout', ACCESS_GUIDANCE+OBSERVATION_GUIDANCE+ACTION_GUIDANCE+CONTEXT_GUIDANCE),
@@ -472,6 +466,7 @@ class Model(Transport):
             schema['properties']['program']={'type':'null'}
             schema['properties']['operations']['maxItems']=0
         schema['properties']['using_lessons']=dict(type='array',items=dict(type='string'))
+        if policy_ends_episode():schema['properties']['complete']=dict(type=['string','null'])
         return [dict(type='function',name='act',strict=False,description='Provide SEEK actions, intent, candidate conditions and/or executable mechanism.',parameters=schema),recall_tool(),observation_tool()]
 
     def _configure_prediction_horizon(self):
@@ -488,6 +483,10 @@ class Model(Transport):
             physical_feedback_every=1,source='native_step_budget' if c.experience_horizon_from_budget else 'explicit_configuration',
             length='model selects 0..maximum; remaining native steps may reduce the current maximum',
             target_semantics='SEEK fixed plan targets; no per-step rebasing of teacher intent'))
+
+    def _prediction_budget(self):
+        return prediction_budget(self.dialogue_config.predict_horizon,
+            self.archive[self.step].get('native_steps_used',self.step),self.archive[0].get('max_episode_steps'))
 
     def _motion(self,action,mode):
         self._convert_tensor([action],self.archive[self.step]['state'])
@@ -537,7 +536,7 @@ class Model(Transport):
         return result
 
     def _capabilities(self,ctx=None,experience=None):
-        return {'measure_rgb':lambda views,support_z,reference_pose=None:self._rgb_measure(measure_rgb,views,support_z,reference_pose,TOOL_GEOMETRY),
+        return {'measure_rgb':lambda views,support_z,reference_pose=None:self._rgb_measure(measure_rgb,views,support_z,reference_pose,tool_bounds()),
                 'segment_rgb':lambda camera,text:self._rgb_measure(segment_rgb,camera,text),
                 'locate_rgb_point':lambda samples,plane_z=None:self._rgb_measure(locate_rgb_point,samples,plane_z),
                 'recall_experience':self._recall,
@@ -735,7 +734,7 @@ class Model(Transport):
             self.seek_requests_seen.clear()
             self.seek_lookups=0;self.seek_context_lookups=0;self.seek_lookup_history=[]
         prior=[t for t in self.seek_bank['transitions'] if t['episode']<self.seek_episode]
-        current.update(tool_geometry=deepcopy(TOOL_GEOMETRY),
+        current.update(tool_geometry=deepcopy(tool_geometry()),
             tool_base_relation=tool_base_relation(current['robot']),
             camera_calibration=deepcopy(self.archive[self.step].get('camera_calibration',{})),
             perception_mode='rgb_only',
@@ -744,7 +743,8 @@ class Model(Transport):
             last_execution=deepcopy(self.seek_execution),
             limits=dict(translation_m=self.dialogue_config.max_translation_m,rotation_rad=self.dialogue_config.max_rotation_rad),
             native_step_limit=self.archive[0].get('max_episode_steps'),
-            prediction_budget=prediction_budget(self.dialogue_config.predict_horizon,self.step,self.archive[0].get('max_episode_steps')))
+            prediction_budget=self._prediction_budget())
+        if 'native_steps_used' in self.archive[self.step]:current['native_steps_used']=self.archive[self.step]['native_steps_used']
         effects=current_effects(self.seek_bank['effects'],self.seek_episode)
         current.update(capabilities=dict(motion_query=self.archive[self.step].get('motion_query_available',False),pixel_measurement=True,region_measurement=True,
             camera_depth=[],rgb_shape_measurement=True,rgb_point_triangulation=True),
@@ -989,12 +989,17 @@ class Model(Transport):
             if self.seek_code_frozen:
                 from .frozen_evaluation import validate_proposal
                 validate_proposal(args)
+            completion=args.pop('complete',None) if policy_ends_episode() else None
             if set(args)-{'effects','candidate_guard','operations','operation','using_lessons'}!=set(proposal_schema(self.dialogue_config.predict_horizon)['properties']):raise ProgramError('act fields must match SEEK intent contract plus optional effects/candidate_guard')
             json.dumps(args,allow_nan=False)
             guard=validate_guard(args.get('candidate_guard'))
             actions=args['actions']
-            maximum=prediction_budget(self.dialogue_config.predict_horizon,self.step,self.archive[0].get('max_episode_steps'))['max_actions_this_call']
+            maximum=self._prediction_budget()['max_actions_this_call']
             if not isinstance(actions,list) or len(actions)>maximum:raise ProgramError(f'actions must contain 0..{maximum} rows at the current step')
+            if completion is not None:
+                if not isinstance(completion,str) or not completion.strip() or actions:
+                    raise ProgramError('complete is a reason in text, with actions=[]')
+                self._complete(completion)
             if not actions and not args['bindings'] and args['program'] is None and args['state_update'] is None and args['intent'] is None and not args.get('effects') and not args.get('operations') and 'operation' not in args:
                 raise ProgramError('Empty act must update intent, mechanism, binding or current evidence')
             current=args['state_update']
@@ -1146,7 +1151,7 @@ class Model(Transport):
         try:return self._get_action()
         except CapabilityRequest as request:return request.query
         except MechanismBlocked as blocked:
-            self.seek_terminal=dict(kind='episode_outcome',termination='blocked',reason=str(blocked),
+            self.seek_terminal=dict(kind='episode_outcome',termination=blocked.termination,reason=str(blocked),
                                  episode=self.seek_episode,step=self.step)
             self.seek_bank['episode_outcomes'].append(deepcopy(self.seek_terminal))
             self.finalize()
@@ -1199,6 +1204,7 @@ class Model(Transport):
                         self._log('seek_decisions.jsonl',dict(step=self.step,program=self._current_program_id(),
                             decision=d,decision_route='explicit_local_delegation'))
                     if d['kind']=='blocked':self._blocked(d.get('reason','Missing external capability'))
+                    if d['kind']=='complete':self._complete(d.get('reason',''))
                     if d['kind']=='act':
                         after=d.get('on_execution')
                         source='mechanism' if self._current_program_id() and not delegated else 'motion_adapter'
@@ -1227,6 +1233,10 @@ class Model(Transport):
     def _blocked(self,reason):
         self._log('seek_blocked.jsonl',dict(step=self.step,reason=reason,last_execution=self.seek_execution,last_error=self.seek_error))
         raise MechanismBlocked(reason)
+
+    def _complete(self,reason):
+        self._log('seek_complete.jsonl',dict(step=self.step,reason=reason,last_execution=self.seek_execution))
+        raise TaskComplete(reason)
 
     def notify_action_rejection(self,obs):
         if obs.get('step')!=self.step or not isinstance(obs.get('event'),dict) or self.seek_pending is None:

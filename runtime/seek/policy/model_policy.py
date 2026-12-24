@@ -92,6 +92,8 @@ class Model:
         )
         if meta.get("max_episode_steps") is not None:
             entry["max_episode_steps"] = int(meta["max_episode_steps"])
+        if meta.get("native_steps_used") is not None:
+            entry["native_steps_used"] = int(meta["native_steps_used"])
         if meta.get("executed_action") is not None and meta.get("ik_execution_checks") is not None:
             entry["ik_execution_checks"] = plain(meta["ik_execution_checks"])
         if meta.get("execution_receipt") is not None:

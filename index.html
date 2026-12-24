@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#000000">
-  <title>SEEK: Self-Evolution through Execution Knowledge for Agentic Robot Manipulation</title>
+  <title>SEEK: Self-Evolution through Execution Knowledge for Robot-Use Agents</title>
   <meta name="description" content="SEEK lets a robot keep what it learns from one attempt at a task to the next, as executable procedures and measured action effects, while the underlying model stays fixed.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="SEEK: Self-Evolution through Execution Knowledge for Agentic Robot Manipulation">
+  <meta property="og:title" content="SEEK: Self-Evolution through Execution Knowledge for Robot-Use Agents">
   <meta property="og:description" content="A robot that keeps what it learns from one attempt to the next, while the underlying model stays fixed.">
   <meta property="og:image" content="https://zeyangguan.github.io/SEEK-Agentic-Robot-Manipulation/web/media/og.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -72,7 +72,7 @@
         <div class="hero-copy">
           <h1>
             <span class="wordmark">S<span class="ee"><i>E</i><b>E</b><svg class="loop" viewBox="-46 -74 92 148" aria-hidden="true"><g class="loop-a"><path d="M-37.6-45.1A39 39 0 0 1 21.5-58.7"/><polygon points="31.6,-46.9 25.3,-66.9 22.1,-57.1 12.1,-54.6"/></g><g class="loop-b" transform="rotate(180)"><path d="M-37.6-45.1A39 39 0 0 1 21.5-58.7"/><polygon points="31.6,-46.9 25.3,-66.9 22.1,-57.1 12.1,-54.6"/></g></svg></span>K</span>
-            <span class="title"><em>S</em>elf-<em class="c1">E</em>volution through <em class="c2">E</em>xecution <em>K</em>nowledge <br>for Agentic Robot Manipulation</span>
+            <span class="title"><em>S</em>elf-<em class="c1">E</em>volution through <em class="c2">E</em>xecution <em>K</em>nowledge <br>for Robot-Use Agents</span>
           </h1>
           <p class="tagline">A robot that keeps what it learns from one attempt to the next, while the underlying model stays fixed.</p>
           <nav class="cta" aria-label="Resources">
@@ -124,7 +124,7 @@
       <p class="reveal"><b>SEEK keeps that knowledge.</b> The model stays fixed. What changes from one attempt to the next is a set of executable procedures and a record of what each action did.</p>
       <details class="abstract reveal">
         <summary>Abstract</summary>
-        <p>General-purpose multimodal foundation models enable robots to adapt during deployment from observations and execution feedback, without task-specific demonstrations or training. However, the robot retains what it learns only in the model’s working context. Once the task ends, it loses this execution knowledge, such as how to carry a bowl between two grippers. On the next attempt at the task, the robot may take just as long and repeat the same mistakes. To avoid this repetition, robots must retain execution knowledge across attempts. Yet replaying past actions is insufficient, because their effects depend on the current conditions. Procedures that determine actions from the current scene address this, but when they meet conditions that earlier attempts did not cover, revising them requires the measured effects of earlier actions. We therefore propose SEEK, an agentic framework that retains both, enabling robots to improve across attempts while keeping the underlying model fixed. To adapt retained knowledge to the current scene, SEEK adopts a Self-Evolving Programmatic Policy (SEPP) that encodes manipulation as executable procedures and determines each action from current observations. As the robot executes these procedures, SEEK records the measured effects of its actions, including those from failed attempts, in a Persistent Action-Effect Bank (PAEB). Where a retained procedure applies, it acts without a model request; where it meets a condition it does not cover, this evidence guides its revision. On RoboDojo, SEEK reaches an average task score of 54.4 and a success rate of 48.0% across all 42 tasks, where the knowledge retained over ten attempts more than doubles SEEK’s task performance. With GPT-6.2 Astra, on 34 of these tasks, SEEK reaches 80.1 after five attempts, against 49.6 for the same model acting directly, and uses 77.6% fewer model requests.</p>
+        <p>General-purpose multimodal foundation models enable robots to adapt during deployment from observations and execution feedback, without task-specific demonstrations or training. However, the robot retains what it learns only in the model’s working context. Once the task ends, it loses this execution knowledge, such as how to carry a bowl between two grippers. On the next attempt at the task, the robot may take just as long and repeat the same mistakes. To avoid this repetition, robots must retain execution knowledge across attempts. Yet replaying past actions is insufficient, because their effects depend on the current conditions. Procedures that determine actions from the current scene address this, but when they meet conditions that earlier attempts did not cover, revising them requires the measured effects of earlier actions. We therefore propose SEEK, a robot-use agent framework that retains both, enabling agentic robots to improve across attempts while keeping the underlying model fixed. To adapt retained knowledge to the current scene, SEEK adopts a Self-Evolving Programmatic Policy (SEPP) that encodes manipulation as executable procedures and determines each action from current observations. As the robot executes these procedures, SEEK records the measured effects of its actions, including those from failed attempts, in a Persistent Action-Effect Bank (PAEB). Where a retained procedure applies, it acts without a model request; where it meets a condition it does not cover, this evidence guides its revision. On RoboDojo, knowledge retained over ten attempts raises SEEK’s average task score from 27.0 to 54.4 and its success rate from 19.7% to 48.0% across all 42 tasks. With GPT-6.2 Astra on these 42 tasks, SEEK reaches 80.8 after five attempts, against 52.3 for the same model acting directly, and uses 76.4% fewer model requests.</p>
       </details>
     </section>
 
@@ -396,7 +396,7 @@
       </div>
       <pre class="tile bibtex reveal"><code id="bibtex-text">@article{guan2026seek,
   title   = {{SEEK}: Self-Evolution through Execution Knowledge
-             for Agentic Robot Manipulation},
+             for Robot-Use Agents},
   author  = {Guan, Zeyang and Zhao, Qihao and Gong, Rui and Zhang, Haitian and
              Dai, Yalun and Huang, Yangyu and Xiao, Lingao and Du, Haozhe and
              Yu, Xuehui and Lu, Ye and Gao, Jianjun and Wang, Ruoyu and

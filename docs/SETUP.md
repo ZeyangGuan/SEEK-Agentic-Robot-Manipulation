@@ -196,3 +196,24 @@ The no-carryover control evaluates the same episodes from an empty snapshot.
 The scheduler used for the paper's multi-attempt experiments, which adds GPU
 allocation, resumption, and bookkeeping around this loop, is not part of this
 release.
+
+## Use another robot or simulator
+
+The defaults describe the dual ARX X5 setup in RoboDojo. For another robot, set
+`SEEK_ROBOT_PROFILE` to a JSON file. Every field is optional; a missing field
+keeps the default.
+
+| Field | Replaces |
+| --- | --- |
+| `robot` | the robot name in "Control ... from RGB" |
+| `frames` | what the EE pose refers to, with units and quaternion order |
+| `strategy`, `gripper` | arm selection and posture advice; meaning of the gripper values |
+| `execution`, `row` | control rate, what one action row runs and costs |
+| `support` | the note on the height of the support surface |
+| `tool`, `tool_geometry` | tool description and `ctx.tool_geometry` (given together). Without `outer_bounds`, tool occlusion and base-envelope checks are off |
+| `policy_ends_episode` | `true` if the environment does not stop on success. The model or a program can then return `complete` |
+
+The host passes observations as in `seek/rollout.py`. If one action row can cost
+more than one environment step, also set `model_meta['native_steps_used']`; the
+prediction budget then follows it instead of the row count. A finished episode
+arrives as an `episode_outcome` packet with `termination` set to `complete`.

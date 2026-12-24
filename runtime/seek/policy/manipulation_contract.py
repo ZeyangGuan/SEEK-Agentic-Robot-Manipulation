@@ -1,3 +1,6 @@
+from .robot_profile import described
+
+
 CONTROL_OBJECTIVE = '''# Task objective and evidence
 Realize the current task intent using official_task_prompt and the current scene's
 instruction. Use the complete requirements; an abbreviated instruction does not
@@ -134,6 +137,13 @@ raw history and executor limits. Never fabricate measurements or task counts.
 '''
 
 
+ROW = 'Each action row is one environment step with both arms together.'
+
+
+def control_objective():
+    return CONTROL_OBJECTIVE.replace(ROW, described('row', ROW))
+
+
 def assemble_instructions(role, sections):
-    return '\n\n'.join([CONTROL_OBJECTIVE.strip(), role.strip()] + [
+    return '\n\n'.join([control_objective().strip(), role.strip()] + [
         '# ' + title + '\n' + content.strip() for title, content in sections])

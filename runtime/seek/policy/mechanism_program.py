@@ -5,6 +5,8 @@ import json
 import math
 import operator
 import time
+from .robot_profile import policy_ends_episode
+from .model_policy import plain
 from .motion_query import CapabilityRequest
 from .rigid_geometry import quat_matrix, quat_rotate, matvec, transform_points, box_corners, box_relation
 
@@ -54,17 +56,21 @@ def digest(value):
     return hashlib.sha256(json.dumps(value,sort_keys=True,allow_nan=False).encode()).hexdigest()
 
 
+DECISIONS=('act','cached','continue','delegate','ask','blocked')
+
+
 def validate_decision(value):
     if not isinstance(value,dict):raise ProgramError('decide must return an object')
-    if value.get('kind') not in ('act','cached','continue','delegate','ask','blocked'):
-        raise ProgramError('decision.kind must be act, cached, continue, delegate, ask or blocked')
+    kinds=DECISIONS+(('complete',) if policy_ends_episode() else ())
+    if value.get('kind') not in kinds:
+        raise ProgramError('decision.kind must be '+', '.join(kinds[:-1])+' or '+kinds[-1])
     if 'operation' in value and value['kind']!='continue':
         raise ProgramError('Operation transitions use continue before any execution')
     if 'state' in value:raise ProgramError('ABI 4: use state_update for current evidence and on_execution for receipt-dependent state')
     for field in ('state_update','on_execution'):
         if value.get(field) is not None and not isinstance(value[field],dict):
             raise ProgramError('decision.'+field+' must be an object/null')
-    if value['kind'] in ('ask','blocked','continue','delegate') and value.get('on_execution') is not None:
+    if value['kind'] in ('ask','blocked','complete','continue','delegate') and value.get('on_execution') is not None:
         raise ProgramError('ask/blocked/continue/delegate has no owned action: on_execution must be null or absent')
     if value.get('intent') is not None:
         intent=value['intent']
@@ -158,7 +164,7 @@ class Program:
 
         if name in GEOMETRY_SAFE and name not in self.functions:
             return self.bound(GEOMETRY_SAFE[name](*args))
-        if name in self.capabilities:return self.bound(self.capabilities[name](*deepcopy(args)))
+        if name in self.capabilities:return self.bound(plain(self.capabilities[name](*deepcopy(args))))
         if name not in self.functions:raise ProgramError('Unknown function: '+name)
         f=self.functions[name]
         if len(args)!=len(f.args.args):raise ProgramError('Wrong argument count: '+name)
@@ -279,8 +285,17 @@ class Program:
         raise ProgramError('Unsupported expression '+type(n).__name__)
 
 
+def new_program(source):
+    program=Program(source)
+    for function in program.functions.values():
+        for node in ast.walk(function):
+            if isinstance(node,ast.FunctionDef) and node is not function:
+                raise ProgramError(f'Nested function {node.name} at line {node.lineno}: define it at the top level')
+    return program
+
+
 def validate_candidate(source,contexts,capabilities=None,state=None,decision_validator=None,observer_validator=None):
-    program=Program(source);checks=[]
+    program=new_program(source);checks=[]
     for original in contexts:
         ctx=deepcopy(original);current_state=deepcopy(state or {})
         if observer_validator is not None:

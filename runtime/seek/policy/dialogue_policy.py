@@ -1,6 +1,7 @@
 from copy import deepcopy
 from dataclasses import dataclass
 import json
+import math
 import os
 from pathlib import Path
 
@@ -26,7 +27,7 @@ WHOLE_RANGES = dict(
 OPTIONAL = ('max_turns', 'max_model_requests', 'max_output_tokens', 'max_total_tokens', 'max_seconds',
             'max_context_text_bytes', 'max_context_images', 'max_context_wire_bytes',
             'max_context_reserved_tokens', 'max_transport_attempts')
-STEP_LIMITS = ('max_translation_m', 'max_rotation_rad', 'max_joint_increment_rad')
+STEP_LIMITS = dict(max_translation_m=1, max_rotation_rad=math.pi, max_joint_increment_rad=1)
 SWITCHES = ('experience_horizon_from_budget', 'include_head_calibration', 'fixed_predict_horizon',
             'ik_continuity_guard')
 DOCUMENT_TEXT = ('official_task_documentation_version', 'official_task_documentation_source',
@@ -97,10 +98,10 @@ class DialogueConfig:
             raise ValueError('The triptych layout shows one observation, so feedback_frames must be 1')
 
     def _check_limits(self):
-        for name in STEP_LIMITS:
+        for name, high in STEP_LIMITS.items():
             value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 < value <= 1:
-                raise ValueError(f'{name} is a number in (0, 1]')
+            if isinstance(value, bool) or not isinstance(value, (float, int)) or not 0 < value <= high:
+                raise ValueError(f'{name} is a number in (0, {high:.4g}]')
         if any(type(getattr(self, name)) is not bool for name in SWITCHES):
             raise ValueError(f'{SWITCHES} are true or false')
 
@@ -113,8 +114,15 @@ class DialogueConfig:
             raise ValueError('The task prompt comes with its documentation version and source')
 
 
-def load_config(path=None):
-    return DialogueConfig(**(json.loads(Path(path).read_text(encoding='utf-8')) if path else {}))
+def load_config(path=None, document=None):
+    config = json.loads(Path(path).read_text(encoding='utf-8')) if path else {}
+    for name in DOCUMENT_TEXT:
+        value = (document or {}).get(name)
+        if value and config.get(name) and config[name] != value:
+            raise ValueError(f'{name} differs between the harness file and the model configuration')
+        if value:
+            config[name] = value
+    return DialogueConfig(**config)
 
 
 def canonical_tool_history(outputs):
@@ -128,7 +136,7 @@ def canonical_tool_history(outputs):
 
 class Model(EpisodeRecord):
     def __init__(self, cfg):
-        settings = self.dialogue_config = load_config(os.environ.get('ASTRA_HARNESS_CONFIG'))
+        settings = self.dialogue_config = load_config(os.environ.get('ASTRA_HARNESS_CONFIG'), cfg)
         self.gateway = ModelGateway(
             cfg, settings,
             trace=lambda name, row: self._log(name, row),

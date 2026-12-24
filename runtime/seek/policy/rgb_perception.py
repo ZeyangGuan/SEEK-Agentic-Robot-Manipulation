@@ -6,10 +6,16 @@ import numpy as np
 
 from .head_calibration_capture import camera_arrays
 from .rigid_geometry import quat_matrix
+from .robot_profile import described
 from .segmented_geometry import decode_mask
 from .segmentation_client import segment as _shared_segment
 from .calibrated_geometry import CalibratedCamera, MaskObservation, triangulate
 from . import silhouette_hull, single_view_geometry
+
+SUPPORT = '''The standard
+benchmark table configuration is 0.765 m; this does not apply to an object in a basket,
+held above the table, or resting on another object. Reconsider it in those cases.
+'''
 
 GUIDANCE = '''
 This experiment is RGB ONLY: no depth images or depth-derived object measurements.
@@ -36,10 +42,7 @@ This is local segmentation, with no model request or depth input. Scores are mod
 confidence, not geometric accuracy or evidence of a grasp. Existing box-only calls
 use the segmentation model's interactive instance head and need no changes to learned RGB programs.
 support_z is an EXPLICIT hypothesized
-horizontal support height in environment meters, not a measured depth. The standard
-benchmark table configuration is 0.765 m; this does not apply to an object in a basket,
-held above the table, or resting on another object. Reconsider it in those cases.
-Two or more selected views jointly constrain a sampled visual hull, then fit a
+horizontal support height in environment meters, not a measured depth. __SUPPORT__Two or more selected views jointly constrain a sampled visual hull, then fit a
 height-bounded shape against every mask with equal view weight. Changing view order
 does not select another shape. Known tool envelopes mark possible occlusion behind
 their calculated near boundary; they cannot erase foreground identified by the segmentation model.
@@ -74,6 +77,10 @@ measurements do not establish capture, retention or task completion. Store and
 compare the observed result after closing/lifting/transport. Both functions can run
 in observe/decide or test_mechanism and are shared by both classification tasks.
 '''
+
+
+def guidance():
+    return GUIDANCE.replace('__SUPPORT__', described('support', SUPPORT))
 
 _cache = {}
 
